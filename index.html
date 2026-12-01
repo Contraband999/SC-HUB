@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SC Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06050f;
+  --bg2: #0e0c1e;
+  --panel: #12102a;
+  --border: rgba(168,85,247,.12);
+  --ink: #e8e8f0;
+  --dim: rgba(255,255,255,.45);
+  --mute: rgba(255,255,255,.25);
+  --purple: #c084fc;
+  --pink: #e879f9;
+  --cyan: #818cf8;
+  --amber: #fbbf24;
+  --green: #86efac;
+  --red: #fb7185;
+  --teal: #a78bfa;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f0eef5;
+    --bg2: #faf9fc;
+    --panel: #fff;
+    --border: rgba(124,58,237,.12);
+    --ink: #1a1830;
+    --dim: rgba(26,24,48,.55);
+    --mute: rgba(26,24,48,.25);
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f0eef5;
+  --bg2: #faf9fc;
+  --panel: #fff;
+  --border: rgba(124,58,237,.12);
+  --ink: #1a1830;
+  --dim: rgba(26,24,48,.55);
+  --mute: rgba(26,24,48,.25);
+  color-scheme: light;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Manrope', system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Ambient effects */
+.bg-glow-1 {
+  position: fixed;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(168,85,247,.12) 0%, transparent 70%);
+  top: -100px; left: -100px;
+  pointer-events: none;
+  animation: float1 20s ease-in-out infinite;
+}
+.bg-glow-2 {
+  position: fixed;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(232,121,249,.08) 0%, transparent 70%);
+  bottom: -50px; right: -50px;
+  pointer-events: none;
+  animation: float2 25s ease-in-out infinite;
+}
+@keyframes float1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(60px,40px)} }
+@keyframes float2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-40px,-30px)} }
+
+.container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--purple), var(--pink), var(--cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.subtitle {
+  font-size: .85rem;
+  color: var(--dim);
+  font-weight: 500;
+}
+.stat-row {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.hub-stat {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .65rem;
+  color: var(--mute);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.hub-stat .s-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.hub-stat .s-dot.live { background: var(--green); box-shadow: 0 0 6px rgba(134,239,172,.5); }
+.hub-stat .s-dot.check { background: var(--amber); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* Tool cards */
+.tools-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tool-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-decoration: none;
+  color: var(--ink);
+  transition: all .2s ease;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.tool-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(168,85,247,.3);
+  box-shadow: 0 8px 32px rgba(168,85,247,.12);
+}
+.tool-card:active {
+  transform: scale(.985);
+}
+.tool-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(168,85,247,.03), transparent);
+  pointer-events: none;
+}
+.tool-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+  font-weight: 800;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.tool-info {
+  flex: 1;
+  min-width: 0;
+}
+.tool-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: .85rem;
+  margin-bottom: 2px;
+}
+.tool-desc {
+  font-size: .65rem;
+  color: var(--dim);
+  line-height: 1.4;
+}
+.tool-status {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .55rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+.tool-status .dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+}
+.dot.online { background: var(--green); box-shadow: 0 0 6px rgba(134,239,172,.5); }
+.dot.checking { background: var(--amber); animation: pulse 2s infinite; }
+.dot.offline { background: var(--red); }
+
+/* SC-specific colors */
+.sc2-bg { background: linear-gradient(135deg, rgba(251,113,133,.15), rgba(251,113,133,.05)); }
+.sc4-bg { background: linear-gradient(135deg, rgba(251,191,36,.15), rgba(251,191,36,.05)); }
+.sc5-bg { background: linear-gradient(135deg, rgba(129,140,248,.15), rgba(129,140,248,.05)); }
+.sc6-bg { background: linear-gradient(135deg, rgba(192,0,30,.15), rgba(192,0,30,.05)); color: #ff4466; }
+.sc7-bg { background: linear-gradient(135deg, rgba(192,132,252,.15), rgba(192,132,252,.05)); }
+.void-bg { background: linear-gradient(135deg, rgba(134,239,172,.15), rgba(134,239,172,.05)); }
+
+/* Footer */
+.footer {
+  text-align: center;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.footer-text {
+  font-size: .6rem;
+  color: var(--mute);
+  font-family: 'JetBrains Mono', monospace;
+}
+.footer-ver {
+  margin-top: 4px;
+  font-size: .5rem;
+  color: var(--mute);
+}
+
+/* Theme toggle */
+.theme-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--dim);
+  font-size: .9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: all .2s;
+}
+.theme-btn:hover { border-color: var(--purple); color: var(--purple); }
+
+@media (max-width: 480px) {
+  .container { padding: 24px 16px 40px; }
+  .logo { font-size: 1.8rem; }
+  .tool-card { padding: 14px 16px; gap: 12px; }
+  .tool-icon { width: 40px; height: 40px; font-size: 1rem; border-radius: 10px; }
+}
+</style>
+</head>
+<body>
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+
+<button class="theme-btn" id="themeBtn" title="Toggle theme">🌙</button>
+
+<div class="container">
+  <div class="header">
+    <div class="logo">SC Hub</div>
+    <div class="subtitle">All SC tools in one place</div>
+    <div class="stat-row">
+      <div class="hub-stat"><span class="s-dot check" id="globalDot"></span> <span id="globalStatus">Checking status…</span></div>
+    </div>
+  </div>
+
+  <div class="tools-grid" id="toolsGrid">
+    <a class="tool-card" href="https://contraband999.github.io/device-scan/" target="_blank" data-url="https://contraband999.github.io/device-scan/">
+      <div class="tool-icon sc2-bg">S2</div>
+      <div class="tool-info">
+        <div class="tool-name">SC2 — Device Scan</div>
+        <div class="tool-desc">Device fingerprinting & identification tool</div>
+      </div>
+      <div class="tool-status"><span class="dot checking"></span><span class="st-label">…</span></div>
+    </a>
+
+    <a class="tool-card" href="https://contraband999.github.io/volatile/" target="_blank" data-url="https://contraband999.github.io/volatile/">
+      <div class="tool-icon sc4-bg">S4</div>
+      <div class="tool-info">
+        <div class="tool-name">SC4 — Volatile</div>
+        <div class="tool-desc">Volatile messaging & secure communications</div>
+      </div>
+      <div class="tool-status"><span class="dot checking"></span><span class="st-label">…</span></div>
+    </a>
+
+    <a class="tool-card" href="https://contraband999.github.io/SC5/" target="_blank" data-url="https://contraband999.github.io/SC5/">
+      <div class="tool-icon sc5-bg">S5</div>
+      <div class="tool-info">
+        <div class="tool-name">SC5</div>
+        <div class="tool-desc">Advanced utility suite</div>
+      </div>
+      <div class="tool-status"><span class="dot checking"></span><span class="st-label">…</span></div>
+    </a>
+
+    <a class="tool-card" href="https://contraband999.github.io/SC6/" target="_blank" data-url="https://contraband999.github.io/SC6/">
+      <div class="tool-icon sc6-bg">S6</div>
+      <div class="tool-info">
+        <div class="tool-name">SC6</div>
+        <div class="tool-desc">Code-secured access control system</div>
+      </div>
+      <div class="tool-status"><span class="dot checking"></span><span class="st-label">…</span></div>
+    </a>
+
+    <a class="tool-card" href="https://contraband999.github.io/SC7/" target="_blank" data-url="https://contraband999.github.io/SC7/">
+      <div class="tool-icon sc7-bg">S7</div>
+      <div class="tool-info">
+        <div class="tool-name">SC7</div>
+        <div class="tool-desc">VRChat friend activity tracker & analytics</div>
+      </div>
+      <div class="tool-status"><span class="dot checking"></span><span class="st-label">…</span></div>
+    </a>
+
+    <a class="tool-card" href="https://contraband999.github.io/VOID-HUB-VER30/" target="_blank" data-url="https://contraband999.github.io/VOID-HUB-VER30/">
+      <div class="tool-icon void-bg">VH</div>
+      <div class="tool-info">
+        <div class="tool-name">Void Hub</div>
+        <div class="tool-desc">Central hub for the Void network</div>
+      </div>
+      <div class="tool-status"><span class="dot checking"></span><span class="st-label">…</span></div>
+    </a>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">SC Series — by Contraband</div>
+    <div class="footer-ver">Hub v1.0.0</div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+// Theme toggle
+(function(){
+  var btn = document.getElementById('themeBtn');
+  var saved = null;
+  try { saved = localStorage.getItem('sc_hub_theme'); } catch(e){}
+  if(saved) document.documentElement.setAttribute('data-theme', saved);
+
+  btn.addEventListener('click', function(){
+    var current = document.documentElement.getAttribute('data-theme');
+    var next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    btn.textContent = next === 'dark' ? '☀️' : '🌙';
+    try { localStorage.setItem('sc_hub_theme', next); } catch(e){}
+  });
+  if(saved === 'light') btn.textContent = '🌙';
+  else if(saved === 'dark') btn.textContent = '☀️';
+})();
+
+// Live status checks
+(function(){
+  var cards = document.querySelectorAll('.tool-card[data-url]');
+  var total = cards.length;
+  var alive = 0;
+  var done = 0;
+
+  cards.forEach(function(card){
+    var url = card.getAttribute('data-url');
+    var dot = card.querySelector('.dot');
+    var label = card.querySelector('.st-label');
+
+    fetch(url, { method: 'HEAD', mode: 'no-cors', cache: 'no-cache' })
+      .then(function(){
+        // no-cors returns opaque response, but if it doesn't throw, the server responded
+        dot.className = 'dot online';
+        label.textContent = 'Live';
+        label.style.color = 'var(--green)';
+        alive++;
+      })
+      .catch(function(){
+        dot.className = 'dot offline';
+        label.textContent = 'Down';
+        label.style.color = 'var(--red)';
+      })
+      .finally(function(){
+        done++;
+        if(done === total){
+          var gDot = document.getElementById('globalDot');
+          var gLabel = document.getElementById('globalStatus');
+          if(alive === total){
+            gDot.className = 's-dot live';
+            gLabel.textContent = 'All '+total+' tools online';
+            gLabel.style.color = 'var(--green)';
+          } else {
+            gDot.className = 's-dot';
+            gDot.style.background = 'var(--amber)';
+            gLabel.textContent = alive+'/'+total+' online';
+            gLabel.style.color = 'var(--amber)';
+          }
+        }
+      });
+  });
+})();
+</script>
+</body>
+</html>
